@@ -1,0 +1,26 @@
+# PitFlow
+
+Clickable demo of an agent-based simulator for one 12-hour day shift at an open-pit copper mine, in the Time Blocking style: dark and light, teal outline buttons, Libre Franklin and Tomorrow.
+
+**Demo data.** Sela Ridge Mining, Bukit Sela pit, its people, machines and every number are fictional. The simulation is a simplified model, not a mine plan.
+
+Live: https://yonaa.github.io/pit-flow/
+
+## Pages
+
+| Page | What it shows |
+| --- | --- |
+| Flow | Inputs (site conditions, drill rigs, blasting, excavators, haul trucks, operators, pumps, crusher, conveyor and plant), six switchable process models with their rule written out, and the outputs: ore crushed, copper, material moved, cost per tonne and what held the shift back. Any change re-runs the shift at once. |
+| Results | Two scenarios side by side: KPIs with deltas, a half-hourly chart, findings, the shift log, cost breakdown and every machine's utilisation. |
+| Fleet | All 32 units with status, operator, engine hours and next service; each opens a detail with its status log and simulated results. |
+
+## Data library and model (`src/data.js`)
+
+Seeded and deterministic. Four faces with ore share, blasted inventory, ramp distance and grade. Minute-by-minute model: drill penetration from RPM, feed, rock hardness and bit; bit wear and changes; a 12:00 blast with vibration from the scaled-distance formula; excavator passes per truck; truck speed on ramps from engine power, payload, grade and rolling resistance; queues at excavators and the crusher bin; crusher, conveyor and plant capacity; sump inflow from rain against pump flow; operator staffing; random breakdowns; diesel, power, labour, explosive and bit cost. Locked baseline plus three seeded scenarios.
+
+## Build and test
+
+```sh
+./build.sh        # src/* -> index.html (single file)
+node smoke.js     # jsdom smoke test
+```
