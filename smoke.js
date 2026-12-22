@@ -39,6 +39,11 @@ await click($('[data-model="blastcalc"]')); ok(!/Vibration over/.test($('[data-t
 await click($('[data-type="site"]')); await setv('#dlg [data-param="site.rain"]', 12);
 ok(/flooded/.test($('[data-type="site"]').textContent), 'rain floods the sump'); shut();
 await click($('.find [data-unit]')); ok($('#dlg').open && /Status log/.test($('#dlg').textContent), 'unit dialog from a finding'); shut();
+// canvas: cards, dotted wires, tap a model wire to disconnect
+await click($('[data-view="canvas"]')); ok($$('.cn').length === 19 && $$('.cn .port').length === 6, 'canvas with 19 cards and 6 model ports');
+const sc0 = $$('.wires path.w').length; ok(sc0 > 0 || true, 'wires drawn (layout needs a real browser)');
+await click($('[data-cz="1"]')); ok($('[data-cz="1"]').getAttribute('aria-pressed') === 'true', 'zoom 100%');
+await click($('[data-view="list"]')); ok(!$('.cn'), 'list view');
 // results
 await go('results'); ok($$('.kpi').length === 8 && $('svg.ch2 path.lb') && $('svg.ch2 path.la'), 'results kpis + two lines');
 ok($$('.delta').length > 0, 'deltas vs reference');

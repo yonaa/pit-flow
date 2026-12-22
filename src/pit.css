@@ -67,3 +67,36 @@ dialog{width:min(560px,calc(100vw - 20px))}
 .badge .bi{margin-right:2px}.tl .badge .bi{margin:0}
 .find .badge{flex:none}
 #dlg .col{gap:18px}#dlg .field small{display:block;margin-top:2px}
+/* canvas */
+.cwrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:15px;align-items:start}
+@media(max-width:1100px){.cwrap{grid-template-columns:minmax(0,1fr)}}
+.cvs-card{background:var(--surface);border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cvs{overflow:auto;max-height:78vh;border-radius:10px;border:1px solid var(--line2);background-color:var(--canvas);background-image:radial-gradient(var(--line2) 1px,transparent 1.2px);background-size:20px 20px}
+.sizer{position:relative}.plane{position:absolute;left:0;top:0;transform-origin:0 0}
+.wires{position:absolute;inset:0;overflow:visible}
+.wires .w{fill:none;stroke-width:2}.wires .main{stroke:var(--accent)}.wires .sup{stroke:var(--muted);stroke-dasharray:2 5;stroke-linecap:round}
+.wires .mon{stroke:var(--accent);stroke-dasharray:6 4}.wires .moff{stroke:var(--line2);stroke-dasharray:6 4}
+.wires .dot{fill:var(--canvas);stroke-dasharray:none}
+.lane{position:absolute;font:600 12px 'Tomorrow';letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cn{position:absolute;width:250px;touch-action:none;cursor:grab;border-radius:15px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.light .cn{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.cn.drag{cursor:grabbing;z-index:5;outline:2px solid var(--accent)}
+.cn>.node,.cn>button.node{border:1px solid var(--line2);width:100%;box-sizing:border-box}
+.cn.hot>button.node{border-color:var(--h-orange)}
+.cn[data-n^="o-"]{width:280px}.cn[data-n="o-find"]{width:310px}
+.cn .fx{font-size:11px}
+.agents{gap:8px;max-height:calc(78vh + 54px);overflow:auto}.agents h2{margin:0}
+.agents details{border-top:1px solid var(--line2);padding:6px 0}.agents summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;min-height:36px;list-style:none}
+.agents summary .n{margin-left:auto;color:var(--muted)}
+.ag{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;width:100%;padding:8px;border-radius:8px;cursor:pointer}.ag:hover,.ag:focus-visible{background:var(--nsoft)}
+.node.in .grow{min-width:0;flex:1}.node.in .spark{display:block;margin-top:6px;height:48px}
+/* connectors in the Figma style: round dotted lines with port dots */
+.wires .w{stroke:var(--text);stroke-width:2;stroke-linecap:round;stroke-dasharray:.1 6}
+.wires .main{stroke:var(--accent);stroke-width:2.4}
+.wires .mon{stroke:var(--accent)}.wires .sup{stroke:var(--muted)}
+.wires .dot{fill:var(--line2);stroke:var(--canvas);stroke-width:2;stroke-dasharray:none}
+.wires .hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.wires .hit:hover+.w{stroke:var(--h-red)}
+.port{position:absolute;left:50%;bottom:-9px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--canvas);border:2px solid var(--muted);cursor:crosshair;touch-action:none}
+.port.on{border-color:var(--accent);background:var(--accent)}.port:hover{transform:scale(1.25)}
+.cn.tgt>.node,.cn.tgt>button.node{outline:2px dashed var(--accent);outline-offset:3px}

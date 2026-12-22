@@ -8,7 +8,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- state ---------- */
 const KEY = 'sela-pitflow-v1';
-const fresh = () => ({ v: 1, theme: '', scen: clone(SEED_SCEN), cur: 'smart', cmp: 'base', metric: 'moved', ft: 'all', fq: '' });
+const fresh = () => ({ v: 1, theme: '', scen: clone(SEED_SCEN), cur: 'smart', cmp: 'base', metric: 'moved', ft: 'all', fq: '', view: '', cz: '.75', pos: {} });
 let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 const okScen = x => x && x.id && x.n && x.p && x.m && x.on && Object.keys(TYPES).every(t => x.p[t]);
 if (!(S && S.v === 1 && Array.isArray(S.scen) && S.scen.length && S.scen.every(okScen))) S = fresh();
@@ -68,25 +68,61 @@ const inputLine = (t, sc, r) => {
     crew: r.parked.length ? `${r.parked.length} machines without operator` : 'Every machine staffed', pump: `${nf(UNITS.filter(u => u.t === 'pump' && sc.on[u.id]).length * p.flow)} m³/h vs ${nf(sc.p.site.rain * 120)} m³/h inflow`,
     crusher: `${nf(k.feedAvg)} t/h average feed`, plant: `${nf(k.cu, 1)} t copper recovered`,
   }[t];
-  return `<button class="node in ${changed(t, sc) ? 'chg' : ''}" data-type="${t}">${tile(t)}<span class="grow"><b>${esc(TYPES[t].n)}</b>${changed(t, sc) ? '<span class="chgd">changed</span>' : ''}<br>${units}<span class="s">${esc(line)}</span><br><span class="s muted">${esc(res)}</span></span></button>`;
+  const mv = r.S.map((x, i) => x.moved - (i ? r.S[i - 1].moved : 0)), sp = { ex: [mv, 'Tonnes loaded per half hour'], truck: [r.S.map(x => x.q), 'Minutes waiting per truck, per half hour'], crusher: [r.S.map(x => x.feed), 'Feed, t/h per half hour'] };
+  return `<button class="node in ${changed(t, sc) ? 'chg' : ''}" data-type="${t}">${tile(t)}<span class="grow"><b>${esc(TYPES[t].n)}</b>${changed(t, sc) ? '<span class="chgd">changed</span>' : ''}<br>${units}<span class="s">${esc(line)}</span><br><span class="s muted">${esc(res)}</span>${sp[t] ? spark(sp[t][0], 220, 34) + `<span class="s muted">${sp[t][1]}</span>` : ''}</span></button>`;
 };
+/* Canvas layout: chain of machines left to right, models above what they act on, support inputs below. */
+const LAY = { 'm-maint': [40, 20], 'm-blastcalc': [340, 20], 'm-route': [700, 20], 'm-dispatch': [980, 20], 'm-energy': [1260, 20],
+  't-drill': [40, 290], 't-blast': [340, 290], 't-ex': [640, 290], 't-truck': [940, 290], 't-crusher': [1240, 290], 't-plant': [1540, 290],
+  't-site': [40, 580], 't-pump': [340, 580], 't-crew': [790, 580], 'm-shift': [1090, 600],
+  'o-cr': [1880, 20], 'o-mv': [1880, 300], 'o-cost': [1880, 520], 'o-find': [1540, 560] };
+const EDGES = [['t-drill', 't-blast'], ['t-blast', 't-ex'], ['t-ex', 't-truck'], ['t-truck', 't-crusher'], ['t-crusher', 't-plant'], ['t-plant', 'o-cr'], ['t-truck', 'o-mv'],
+  ['m-maint', 't-drill', 'maint'], ['m-blastcalc', 't-blast', 'blastcalc'], ['m-route', 't-truck', 'route'], ['m-dispatch', 't-crusher', 'dispatch'], ['m-energy', 't-crusher', 'energy'], ['m-shift', 't-crew', 'shift'],
+  ['t-site', 't-drill', 0, 1], ['t-pump', 't-ex', 0, 1], ['t-crew', 't-ex', 0, 1], ['t-crew', 't-truck', 0, 1]];
+const PW = 2160, PH = 860;
+/* Which machines each model can be wired to. A model is on exactly when it is wired. */
+const TG = { maint: ['t-drill', 't-ex', 't-truck'], blastcalc: ['t-blast'], route: ['t-truck'], dispatch: ['t-crusher', 't-truck'], energy: ['t-crusher'], shift: ['t-crew'] };
 const flow = () => {
   const sc = cur(), r = result(sc), k = r.k, b = result(base());
   const d = (a, bb, good) => { if (sc.id === base().id || !bb) return ''; const pc = (a - bb) / bb * 100; if (Math.abs(pc) < .5) return '<span class="dl0 s muted">same as baseline</span>'; const ok = good ? pc > 0 : pc < 0; return `<span class="delta ${ok ? 'up' : 'dn'}">${pc > 0 ? '▲' : '▼'} ${nf(Math.abs(pc), 1)}%</span>`; };
-  const half = arr => arr.map(x => x);
-  return `<div class="title"><div><h1>Mine-to-mill flow</h1><p class="muted">One day shift at ${esc(ORG.site)}. Change any input or switch a model on, and the shift is simulated again straight away.</p></div><div class="row wrap">${scenPick('cur', 'Scenario')}<a class="btn" href="#results">Compare results</a></div></div>
-  ${sc.lock ? '<div class="note a"><span>This is the locked baseline. Changing anything makes a new scenario, so you can compare against it.</span></div>' : ''}
-  <div class="flow">
-    <section class="col1"><h2 class="ch"><span class="num">1</span> Inputs</h2>${Object.keys(TYPES).map(t => inputLine(t, sc, r)).join('')}</section>
-    <section class="col1"><h2 class="ch"><span class="num">2</span> Process models</h2>${Object.entries(MODELS).map(([key, m]) => `<div class="node md ${sc.m[key] ? 'onm' : ''}"><div class="row" style="justify-content:space-between;gap:10px"><b>${esc(m.n)}</b><button class="sw" role="switch" aria-checked="${sc.m[key]}" aria-label="${esc(m.n)}" data-model="${key}"><i></i></button></div><span class="s muted">${esc(m.d)}</span><code class="fx">${esc(m.f(sc.m[key]))}</code></div>`).join('')}</section>
-    <section class="col1"><h2 class="ch"><span class="num">3</span> Outputs</h2>
-      <div class="node out"><span class="over">Crusher and plant</span><div class="big"><span class="num">${nf(k.crushed)}</span> t ore crushed ${d(k.crushed, b.k.crushed, 1)}</div><span class="s"><b class="num">${nf(k.cu, 1)} t</b> copper in concentrate ${d(k.cu, b.k.cu, 1)}</span>${spark(r.S.map(x => x.feed))}<span class="s muted">Crusher feed, t/h per half hour</span></div>
-      <div class="node out"><span class="over">Material moved</span><div class="big"><span class="num">${nf(k.moved)}</span> t ${d(k.moved, b.k.moved, 1)}</div><div class="split">${[['Ore to crusher', k.crushed, 'var(--accent)'], ['ROM stockpile', k.rom, 'var(--h-orange)'], ['Waste dump', k.waste, 'var(--h-grey)']].map(([l, v, c]) => `<i style="flex:${v || 0};background:${c}" title="${l}: ${nf(v)} t"></i>`).join('')}</div><span class="s muted">${[['Ore to crusher', k.crushed], ['ROM stockpile', k.rom], ['Waste dump', k.waste]].map(([l, v]) => `${l} <b class="num strong">${nf(v)}</b>`).join(' · ')}</span></div>
-      <div class="node out"><span class="over">Shift cost</span><div class="big"><span class="num">${nf(k.cpt)}</span> IDR per tonne ${d(k.cpt, b.k.cpt, 0)}</div><span class="s muted">${idr(k.total)} in all · ${nf(k.fpt, 2)} L diesel per tonne</span></div>
-      <div class="node out"><span class="over">What held the shift back</span><ul class="find">${r.F.map(f => `<li>${badge(f.k === 'ok' ? 'OK' : f.k === 'bad' ? 'Problem' : 'Watch', ...KIND[f.k])}<span>${esc(f.t)} ${f.id ? unitLk(f.id) : ''}</span></li>`).join('')}</ul></div>
-    </section>
+  const N = {};
+  Object.keys(TYPES).forEach(t => N['t-' + t] = inputLine(t, sc, r));
+  Object.entries(MODELS).forEach(([key, m]) => N['m-' + key] = `<div class="node md ${sc.m[key] ? 'onm' : ''}"><div class="row" style="justify-content:space-between;gap:10px"><b>${esc(m.n)}</b><button class="sw" role="switch" aria-checked="${sc.m[key]}" aria-label="${esc(m.n)}" data-model="${key}"><i></i></button></div><span class="s muted">${esc(m.d)}</span><code class="fx">${esc(m.f(sc.m[key]))}</code></div>`);
+  N['o-cr'] = `<div class="node out"><span class="over">Crusher and plant</span><div class="big"><span class="num">${nf(k.crushed)}</span> t ore crushed ${d(k.crushed, b.k.crushed, 1)}</div><span class="s"><b class="num">${nf(k.cu, 1)} t</b> copper in concentrate ${d(k.cu, b.k.cu, 1)}</span>${spark(r.S.map(x => x.feed))}<span class="s muted">Crusher feed, t/h per half hour</span></div>`;
+  N['o-mv'] = `<div class="node out"><span class="over">Material moved</span><div class="big"><span class="num">${nf(k.moved)}</span> t ${d(k.moved, b.k.moved, 1)}</div><div class="split">${[['Ore to crusher', k.crushed, 'var(--accent)'], ['ROM stockpile', k.rom, 'var(--h-orange)'], ['Waste dump', k.waste, 'var(--h-grey)']].map(([l, v, c]) => `<i style="flex:${v || 0};background:${c}" title="${l}: ${nf(v)} t"></i>`).join('')}</div><span class="s muted">${[['Ore to crusher', k.crushed], ['ROM stockpile', k.rom], ['Waste dump', k.waste]].map(([l, v]) => `${l} <b class="num strong">${nf(v)}</b>`).join(' · ')}</span></div>`;
+  N['o-cost'] = `<div class="node out"><span class="over">Shift cost</span><div class="big"><span class="num">${nf(k.cpt)}</span> IDR per tonne ${d(k.cpt, b.k.cpt, 0)}</div><span class="s muted">${idr(k.total)} in all · ${nf(k.fpt, 2)} L diesel per tonne</span></div>`;
+  N['o-find'] = `<div class="node out"><span class="over">What held the shift back</span><ul class="find">${r.F.map(f => `<li>${badge(f.k === 'ok' ? 'OK' : f.k === 'bad' ? 'Problem' : 'Watch', ...KIND[f.k])}<span>${esc(f.t)} ${f.id ? unitLk(f.id) : ''}</span></li>`).join('')}</ul></div>`;
+  const canvas = (S.view || (innerWidth < 760 ? 'list' : 'canvas')) === 'canvas';
+  const head = `<div class="title"><div><h1>Mine-to-mill flow</h1><p class="muted">One day shift at ${esc(ORG.site)}. Change any input or switch a model on, and the shift is simulated again straight away.</p></div><div class="row wrap">${scenPick('cur', 'Scenario')}<div class="sg" role="group" aria-label="Layout"><button aria-pressed="${canvas}" data-view="canvas">Canvas</button><button aria-pressed="${!canvas}" data-view="list">List</button></div><a class="btn" href="#results">Compare results</a></div></div>
+  ${sc.lock ? '<div class="note a"><span>This is the locked baseline. Changing anything makes a new scenario, so you can compare against it.</span></div>' : ''}`;
+  if (!canvas) return head + `<div class="flow">
+    <section class="col1"><h2 class="ch"><span class="num">1</span> Inputs</h2>${Object.keys(TYPES).map(t => N['t-' + t]).join('')}</section>
+    <section class="col1"><h2 class="ch"><span class="num">2</span> Process models</h2>${Object.keys(MODELS).map(m => N['m-' + m]).join('')}</section>
+    <section class="col1"><h2 class="ch"><span class="num">3</span> Outputs</h2>${['o-cr', 'o-mv', 'o-cost', 'o-find'].map(o => N[o]).join('')}</section>
   </div>${demo}`;
+  const z = S.cz || '.75', bad = new Set(r.F.filter(f => f.k !== 'ok').map(f => U(f.id)?.t).filter(Boolean));
+  const agents = PTYPES.filter(t => t !== 'blast').map(t => `<details ${['truck', 'ex'].includes(t) ? 'open' : ''}><summary>${tile(t, 22)} ${esc(TYPES[t].n)} <span class="n num">${UNITS.filter(u => u.t === t && unitSt(u, sc, r)[0] === 'Working').length}/${UNITS.filter(u => u.t === t).length}</span></summary>${UNITS.filter(u => u.t === t).map(u => { const s = unitSt(u, sc, r), x = r.per[u.id]; return `<button class="ag" data-unit="${u.id}"><span class="row" style="justify-content:space-between;gap:6px"><b>${u.id}</b>${badge(s[0], s[1], s[2])}</span>${x ? `<span class="s muted">${x.util != null ? nf(x.util * 100) + '% busy' : ''}${x.t != null ? ' · ' + nf(x.t) + ' t' : ''}${x.m != null ? ' · ' + nf(x.m) + ' m' : ''}</span>` : u.why ? `<span class="s muted">${esc(u.why)}</span>` : ''}</button>`; }).join('')}</details>`).join('');
+  return head + `<div class="cwrap"><section class="cvs-card"><div class="row wrap tb"><div class="sg" role="group" aria-label="Zoom">${[['fit', 'Fit'], ['.75', '75%'], ['1', '100%']].map(([v, l]) => `<button aria-pressed="${String(z) === v}" data-cz="${v}">${l}</button>`).join('')}</div><span class="s muted">Drag a card to move it, tap it for settings. Drag a model's dot onto a machine to connect it; tap a dotted line to disconnect.</span><span class="sp"></span><button class="link s" data-act="relayout">Reset layout</button></div>
+    <div class="cvs" id="cvs"><div class="sizer"><div class="plane" style="width:${PW}px;height:${PH}px">
+      <svg class="wires" width="${PW}" height="${PH}" aria-hidden="true"></svg>
+      ${['Process models', 'Machines, in the order the rock flows', 'Support', 'Outputs'].map((l, i) => `<span class="lane" style="left:${[40, 40, 40, 1880][i]}px;top:${[0, 268, 558, 0][i]}px">${l}</span>`).join('')}
+      ${Object.entries(LAY).map(([id, [x, y]]) => { const p = (S.pos || {})[id] || [x, y]; return `<div class="cn ${bad.has(id.slice(2)) ? 'hot' : ''}" data-n="${id}" style="left:${p[0]}px;top:${p[1] + 18}px">${N[id]}${id[0] === 'm' ? `<span class="port ${sc.m[id.slice(2)] ? 'on' : ''}" data-port="${id.slice(2)}" title="Drag to ${esc(TG[id.slice(2)].map(t => TYPES[t.slice(2)].n).join(' or '))} to connect" aria-hidden="true"></span>` : ''}</div>`; }).join('')}
+    </div></div></div></section>
+    <aside class="agents card"><h2>Agents</h2><p class="s muted">Every unit in "${esc(sc.n)}". Tap one for its details.</p>${agents}</aside></div>${demo}`;
 };
+/* Wires are drawn after layout, from the real card sizes. */
+const drawWires = () => {
+  const svg = $('.wires'); if (!svg) return; const sc = cur();
+  const box = id => { const el = $(`.cn[data-n="${id}"]`); return el && { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; };
+  svg.innerHTML = EDGES.map(([a, b, model, sup]) => { const A = box(a), B = box(b); if (!A || !B) return '';
+    const acx = A.x + A.w / 2, acy = A.y + A.h / 2, bcx = B.x + B.w / 2, bcy = B.y + B.h / 2; let p;
+    if (Math.abs(bcx - acx) > Math.abs(bcy - acy) * 1.4 && (B.x > A.x + A.w || A.x > B.x + B.w)) { const x1 = bcx > acx ? A.x + A.w : A.x, x2 = bcx > acx ? B.x : B.x + B.w, c = (x2 - x1) / 2; p = [x1, acy, x1 + c, acy, x2 - c, bcy, x2, bcy]; }
+    else { const y1 = bcy > acy ? A.y + A.h : A.y, y2 = bcy > acy ? B.y : B.y + B.h, c = (y2 - y1) / 2; p = [acx, y1, acx, y1 + c, bcx, y2 - c, bcx, y2]; }
+    if (model && !sc.m[model]) return '';
+    const cls = model ? 'w mon' : sup ? 'w sup' : 'w main';
+    return `${model ? `<path class="hit" data-unlink="${model}" d="M${p[0]},${p[1]} C${p[2]},${p[3]} ${p[4]},${p[5]} ${p[6]},${p[7]}"><title>${esc(MODELS[model].n)} is connected. Tap the line to disconnect.</title></path>` : ''}<path class="${cls}" d="M${p[0]},${p[1]} C${p[2]},${p[3]} ${p[4]},${p[5]} ${p[6]},${p[7]}"/><circle class="${cls} dot" cx="${p[0]}" cy="${p[1]}" r="4"/><circle class="${cls} dot" cx="${p[6]}" cy="${p[7]}" r="4"/>`; }).join('');
+};
+const fitCanvas = () => { const c = $('#cvs'); if (!c) return; const z = (S.cz || '.75') !== 'fit' ? +(S.cz || .75) : Math.max(.35, Math.min(1, (c.clientWidth - 4) / PW)); const pl = c.querySelector('.plane'), sz = c.querySelector('.sizer'); pl.style.transform = `scale(${z})`; sz.style.width = PW * z + 'px'; sz.style.height = PH * z + 'px'; c.dataset.z = z; };
 
 /* ---------- type dialog ---------- */
 const typeDlg = t => {
@@ -160,13 +196,15 @@ const fleet = () => {
 
 /* ---------- render ---------- */
 const labelCells = () => $$('.stack td:not([data-l])').forEach(c => { c.dataset.l = c.closest('table').tHead?.rows[0].cells[c.cellIndex]?.textContent || ''; });
-const render = () => { applyTheme(); shell(); const r = route(); $('#view').innerHTML = r === 'results' ? results() : r === 'fleet' ? fleet() : flow(); labelCells(); save(); };
+const render = () => { applyTheme(); shell(); const r = route(); $('#view').innerHTML = r === 'results' ? results() : r === 'fleet' ? fleet() : flow(); labelCells(); fitCanvas(); drawWires(); save(); };
 const safe = () => { try { render(); } catch (e) { console.error(e); $('#view').innerHTML = `<div class="note d"><span>Something went wrong: ${esc(e.message)} <button class="link" data-act="reset">Reset demo data</button></span></div>`; } };
 const reopen = () => { const d = $('#dlg'); if (!d.open) return; const t = d.dataset.t, u = d.dataset.u; if (t) typeDlg(t); else if (u) unitDlg(u); };
 const openType = t => { $('#dlg').dataset.t = t; $('#dlg').dataset.u = ''; typeDlg(t); };
 const openUnit = id => { $('#dlg').dataset.u = id; $('#dlg').dataset.t = ''; unitDlg(id); };
 
 document.addEventListener('click', e => {
+  if (dragged) { dragged = false; e.preventDefault(); return; }
+  if (e.target.getAttribute && e.target.dataset?.unlink) { snap(); const sc = editable(); sc.m[e.target.dataset.unlink] = false; save(); safe(); return toast(`${MODELS[e.target.dataset.unlink].n} disconnected.`, true); }
   const t = e.target, b = t.closest('button,a'), d = b?.dataset || {};
   if (pop && !t.closest('.pop') && d.pop !== pop) { pop = null; if (!b) return safe(); }
   if (!b) return;
@@ -182,12 +220,25 @@ document.addEventListener('click', e => {
   if (d.resett) { snap(); const sc = editable(); sc.p[d.resett] = clone(base().p[d.resett]); UNITS.filter(u => u.t === d.resett).forEach(u => sc.on[u.id] = base().on[u.id]); save(); safe(); reopen(); return toast('Back to baseline values.', true); }
   if (d.metric) { S.metric = d.metric; return safe(); }
   if (d.ft) { S.ft = d.ft; return safe(); }
+  if (d.view) { S.view = d.view; return safe(); }
+  if (d.cz) { S.cz = d.cz; return safe(); }
+  if (d.act === 'relayout') { S.pos = {}; return safe(); }
   const a = d.act;
   if (a === 'dup') { snap(); const sc = cur(), c = { ...clone(sc), id: 's' + Date.now().toString(36), n: 'Copy of ' + sc.n, lock: false }; S.scen.push(c); S.cur = c.id; pop = null; save(); safe(); return toast(`Made "${c.n}".`, true); }
   if (a === 'clearf') { S.ft = 'all'; S.fq = ''; return safe(); }
   if (a === 'reset') { snap(); const th = S.theme; S = fresh(); S.theme = th; pop = null; save(); safe(); return toast('Demo data reset.', true); }
 });
-let qT;
+let qT, drag = null, dragged = false;
+/* Drag cards on the canvas; a move of a few pixels counts as a drag, not a tap. */
+let link = null;
+const planeXY = e => { const pl = $('.plane').getBoundingClientRect(), z = +$('#cvs').dataset.z || 1; return [(e.clientX - pl.left) / z, (e.clientY - pl.top) / z]; };
+document.addEventListener('pointerdown', e => { const pt = e.target.closest('.port'); if (!pt) return; e.preventDefault(); e.stopImmediatePropagation(); const n = pt.closest('.cn'); link = { m: pt.dataset.port, x: n.offsetLeft + n.offsetWidth / 2, y: n.offsetTop + n.offsetHeight }; }, true);
+document.addEventListener('pointermove', e => { if (!link) return; const [x, y] = planeXY(e); let t = $('#tmpw'); if (!t) { $('.wires').insertAdjacentHTML('beforeend', '<path id="tmpw" class="w mon"/>'); t = $('#tmpw'); } t.setAttribute('d', `M${link.x},${link.y} C${link.x},${(link.y + y) / 2} ${x},${(link.y + y) / 2} ${x},${y}`); $$('.cn').forEach(c => c.classList.toggle('tgt', TG[link.m].includes(c.dataset.n))); });
+document.addEventListener('pointerup', e => { if (!link) return; const m = link.m; link = null; dragged = true; setTimeout(() => dragged = false, 50); $('#tmpw')?.remove(); $$('.cn.tgt').forEach(c => c.classList.remove('tgt')); const n = document.elementFromPoint?.(e.clientX, e.clientY)?.closest('.cn'); if (!n) return; if (!TG[m].includes(n.dataset.n)) return toast(`${MODELS[m].n} works on ${TG[m].map(t => TYPES[t.slice(2)].n).join(' or ')}, not ${n.dataset.n[0] === 't' ? TYPES[n.dataset.n.slice(2)].n : 'that card'}.`); snap(); const sc = editable(); if (sc.m[m]) return; sc.m[m] = true; save(); safe(); toast(`${MODELS[m].n} connected. Shift simulated again.`, true); }, true);
+document.addEventListener('pointerdown', e => { const n = e.target.closest('.cn'); if (!n || e.target.closest('.sw,.lk,input,select')) return; drag = { n, x: e.clientX, y: e.clientY, l: n.offsetLeft, t: n.offsetTop, z: +$('#cvs').dataset.z || 1, moved: false }; });
+document.addEventListener('pointermove', e => { if (!drag) return; const dx = (e.clientX - drag.x) / drag.z, dy = (e.clientY - drag.y) / drag.z; if (!drag.moved && Math.hypot(dx, dy) < 5) return; drag.moved = true; drag.n.classList.add('drag'); drag.n.style.left = Math.max(0, Math.min(PW - 60, drag.l + dx)) + 'px'; drag.n.style.top = Math.max(18, Math.min(PH - 60, drag.t + dy)) + 'px'; drawWires(); });
+document.addEventListener('pointerup', () => { if (!drag) return; if (drag.moved) { dragged = true; setTimeout(() => dragged = false, 50); S.pos = S.pos || {}; S.pos[drag.n.dataset.n] = [drag.n.offsetLeft, drag.n.offsetTop - 18]; drag.n.classList.remove('drag'); save(); } drag = null; });
+addEventListener('resize', () => { fitCanvas(); });
 document.addEventListener('input', e => { const el = e.target;
   if (el.dataset.in === 'fq') { clearTimeout(qT); qT = setTimeout(() => { S.fq = el.value; safe(); const f = $('[data-in="fq"]'); f.focus(); f.setSelectionRange(f.value.length, f.value.length); }, 200); }
   if (el.dataset.param && el.type === 'range') { const [ty, k] = el.dataset.param.split('.'); const lab = el.closest('.field')?.querySelector('b'); const x = TYPES[ty].p.find(p => p[0] === k); if (lab) lab.textContent = el.value + ' ' + (x[2] === '1–10' ? 'of 10' : x[2]); } });
