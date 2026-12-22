@@ -24,3 +24,5 @@ Seeded and deterministic. Four faces with ore share, blasted inventory, ramp dis
 ./build.sh        # src/* -> index.html (single file)
 node smoke.js     # jsdom smoke test
 ```
+
+claude.ai artifact: https://claude.ai/artifact/3EuNZUyndLfW73fXgCacua (slug 122338b7-a4b3-4e20-b4ef-009f0bc90e8d). Republish index.html there after every push.
