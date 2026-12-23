@@ -1,6 +1,6 @@
 # PitFlow
 
-Clickable demo of an agent-based simulator for one 12-hour day shift at an open-pit copper mine, in the Time Blocking style: dark and light, teal outline buttons, Libre Franklin and Tomorrow.
+Clickable demo of an agent-based simulator for one 12-hour day shift at an open-pit copper mine, in the Time Blocking style: dark and light, teal outline buttons, Libre Franklin.
 
 **Demo data.** Sela Ridge Mining, Bukit Sela pit, its people, machines and every number are fictional. The simulation is a simplified model, not a mine plan.
 
