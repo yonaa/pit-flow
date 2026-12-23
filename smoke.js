@@ -14,7 +14,7 @@ const shut = () => { $('#dlg').open = false; };
 await sleep();
 const T = d.body.textContent;
 ok($$('.node.in').length === 9 && $$('.node.md').length === 6 && $$('.node.out').length === 4, 'three columns: 9 inputs, 6 models, 4 outputs');
-ok(/Demo data/.test(T) && !/formula|Input: XX|lorem|xxxx|Rig-Alpha|Hauler-95/i.test(T), 'no Figma placeholders');
+ok(/Demo data/.test(T) && !/formula|Input: XX|lorem|xxxx|Rig-Alpha|Hauler-95/i.test(T), 'no placeholders');
 ok(!/Contracts|Customer Support|Sales/.test(T), 'irrelevant tabs dropped');
 // editing the locked baseline makes a copy
 await click($('[data-pop="cur"]')); await click($('[data-set="cur:base"]'));

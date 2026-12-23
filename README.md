@@ -10,7 +10,7 @@ Live: https://yonaa.github.io/pit-flow/
 
 | Page | What it shows |
 | --- | --- |
-| Flow | Canvas (default on desktop, Figma style): cards on a dotted grid, draggable, joined by dotted connectors; drag a model dot onto a machine to connect it (switches it on), tap a line to disconnect; Agents panel lists every unit. List view stacks the same cards. Inputs (site conditions, drill rigs, blasting, excavators, haul trucks, operators, pumps, crusher, conveyor and plant), six switchable process models with their rule written out, and the outputs: ore crushed, copper, material moved, cost per tonne and what held the shift back. Any change re-runs the shift at once. |
+| Flow | Canvas (default on desktop, fills the window): cards on a dotted grid, draggable, joined by dotted connectors; drag a model dot onto a machine to connect it (switches it on), tap a line to disconnect; Agents panel lists every unit. List view stacks the same cards. Inputs (site conditions, drill rigs, blasting, excavators, haul trucks, operators, pumps, crusher, conveyor and plant), six switchable process models with their rule written out, and the outputs: ore crushed, copper, material moved, cost per tonne and what held the shift back. Any change re-runs the shift at once. |
 | Results | Two scenarios side by side: KPIs with deltas, a half-hourly chart, findings, the shift log, cost breakdown and every machine's utilisation. |
 | Fleet | All 32 units with status, operator, engine hours and next service; each opens a detail with its status log and simulated results. |
 
