@@ -90,7 +90,7 @@ dialog{width:min(560px,calc(100vw - 20px))}
 .agents summary .n{margin-left:auto;color:var(--muted)}
 .ag{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;width:100%;padding:8px;border-radius:8px;cursor:pointer}.ag:hover,.ag:focus-visible{background:var(--nsoft)}
 .node.in .grow{min-width:0;flex:1}.node.in .spark{display:block;margin-top:6px;height:48px}
-/* connectors in the Figma style: round dotted lines with port dots */
+/* connectors: round dotted lines with port dots */
 .wires .w{stroke:var(--text);stroke-width:2;stroke-linecap:round;stroke-dasharray:.1 6}
 .wires .main{stroke:var(--accent);stroke-width:2.4}
 .wires .mon{stroke:var(--accent)}.wires .sup{stroke:var(--muted)}
@@ -101,3 +101,16 @@ dialog{width:min(560px,calc(100vw - 20px))}
 .port.on{border-color:var(--accent);background:var(--accent)}.port:hover{transform:scale(1.25)}
 .cn.tgt>.node,.cn.tgt>button.node{outline:2px dashed var(--accent);outline-offset:3px}
 .num{font-variant-numeric:tabular-nums}
+/* wide screens: the canvas fills the window, tools and agents float on top */
+@media(min-width:1101px){
+  body:has(.cwrap){height:100dvh;overflow:hidden}
+  main#view:has(.cwrap){position:relative;max-width:none;width:100%;margin:0;padding:0;display:block;height:calc(100dvh - var(--top,60px))}
+  .cwrap,.cwrap .cvs-card{display:block;position:static;padding:0;background:none}
+  .cwrap .cvs{position:absolute;inset:0;max-height:none;border:0;border-radius:0;padding:88px 310px 80px 20px}
+  main#view:has(.cwrap)>.title{position:absolute;z-index:3;left:15px;top:15px;right:315px;align-items:center;justify-content:flex-start;gap:12px 20px;pointer-events:none}
+  main#view:has(.cwrap)>.title>*{pointer-events:auto;background:var(--surface);border-radius:15px;padding:8px 12px}
+  main#view:has(.cwrap)>.title h1{font-size:18px;line-height:36px}main#view:has(.cwrap)>.title p{display:none}
+  .cwrap .tb{position:absolute;z-index:3;left:15px;bottom:15px;max-width:calc(100% - 330px);background:var(--surface);border-radius:15px;padding:8px 12px}
+  .cwrap .agents{position:absolute;z-index:3;right:15px;top:15px;bottom:15px;width:285px;max-height:none}
+  main#view:has(.cwrap)>.demo{position:absolute;z-index:3;right:20px;bottom:2px;font-size:11px;display:none}
+}

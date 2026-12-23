@@ -108,7 +108,7 @@ const flow = () => {
       ${['Process models', 'Machines, in the order the rock flows', 'Support', 'Outputs'].map((l, i) => `<span class="lane" style="left:${[40, 40, 40, 1880][i]}px;top:${[0, 268, 558, 0][i]}px">${l}</span>`).join('')}
       ${Object.entries(LAY).map(([id, [x, y]]) => { const p = (S.pos || {})[id] || [x, y]; return `<div class="cn ${bad.has(id.slice(2)) ? 'hot' : ''}" data-n="${id}" style="left:${p[0]}px;top:${p[1] + 18}px">${N[id]}${id[0] === 'm' ? `<span class="port ${sc.m[id.slice(2)] ? 'on' : ''}" data-port="${id.slice(2)}" title="Drag to ${esc(TG[id.slice(2)].map(t => TYPES[t.slice(2)].n).join(' or '))} to connect" aria-hidden="true"></span>` : ''}</div>`; }).join('')}
     </div></div></div></section>
-    <aside class="agents card"><h2>Agents</h2><p class="s muted">Every unit in "${esc(sc.n)}". Tap one for its details.</p>${agents}</aside></div>${demo}`;
+    <aside class="agents card"><h2>Agents</h2><p class="s muted">Every unit in "${esc(sc.n)}". Tap one for its details.</p>${agents}<p class="demo">Demo data. The mine, its machines and people are fictional.</p></aside></div>${demo}`;
 };
 /* Wires are drawn after layout, from the real card sizes. */
 const drawWires = () => {
@@ -122,7 +122,7 @@ const drawWires = () => {
     const cls = model ? 'w mon' : sup ? 'w sup' : 'w main';
     return `${model ? `<path class="hit" data-unlink="${model}" d="M${p[0]},${p[1]} C${p[2]},${p[3]} ${p[4]},${p[5]} ${p[6]},${p[7]}"><title>${esc(MODELS[model].n)} is connected. Tap the line to disconnect.</title></path>` : ''}<path class="${cls}" d="M${p[0]},${p[1]} C${p[2]},${p[3]} ${p[4]},${p[5]} ${p[6]},${p[7]}"/><circle class="${cls} dot" cx="${p[0]}" cy="${p[1]}" r="4"/><circle class="${cls} dot" cx="${p[6]}" cy="${p[7]}" r="4"/>`; }).join('');
 };
-const fitCanvas = () => { const c = $('#cvs'); if (!c) return; const z = (S.cz || '.75') !== 'fit' ? +(S.cz || .75) : Math.max(.35, Math.min(1, (c.clientWidth - 4) / PW)); const pl = c.querySelector('.plane'), sz = c.querySelector('.sizer'); pl.style.transform = `scale(${z})`; sz.style.width = PW * z + 'px'; sz.style.height = PH * z + 'px'; c.dataset.z = z; };
+const fitCanvas = () => { const c = $('#cvs'); if (!c) return; document.documentElement.style.setProperty('--top', $('#top').offsetHeight + 'px'); const z = (S.cz || '.75') !== 'fit' ? +(S.cz || .75) : Math.max(.35, Math.min(1, (c.clientWidth - 4 - (parseFloat(getComputedStyle(c).paddingLeft) || 0) - (parseFloat(getComputedStyle(c).paddingRight) || 0)) / PW)); const pl = c.querySelector('.plane'), sz = c.querySelector('.sizer'); pl.style.transform = `scale(${z})`; sz.style.width = PW * z + 'px'; sz.style.height = PH * z + 'px'; c.dataset.z = z; };
 
 /* ---------- type dialog ---------- */
 const typeDlg = t => {
