@@ -4,7 +4,9 @@ Clickable demo of an agent-based simulator for one 12-hour day shift at an open-
 
 **Demo data.** Sela Ridge Mining, Bukit Sela pit, its people, machines and every number are fictional. The simulation is a simplified model, not a mine plan.
 
-Live: https://yonaa.github.io/pit-flow/
+Introduction: https://yonaa.github.io/pit-flow/
+
+Demo: https://yonaa.github.io/pit-flow/demo/
 
 ## Pages
 
@@ -21,11 +23,11 @@ Seeded and deterministic. Four faces with ore share, blasted inventory, ramp dis
 ## Build and test
 
 ```sh
-./build.sh        # src/* -> index.html (single file)
+./build.sh        # src/* -> demo/index.html (single file)
 node smoke.js     # jsdom smoke test
 ```
 
-claude.ai artifact: https://claude.ai/artifact/3EuNZUyndLfW73fXgCacua (slug 122338b7-a4b3-4e20-b4ef-009f0bc90e8d). Republish index.html there after every push.
+claude.ai artifact: https://claude.ai/artifact/3EuNZUyndLfW73fXgCacua (slug 122338b7-a4b3-4e20-b4ef-009f0bc90e8d). Republish demo/index.html there after every push.
 
 ## Spacing
 
