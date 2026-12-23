@@ -26,3 +26,7 @@ node smoke.js     # jsdom smoke test
 ```
 
 claude.ai artifact: https://claude.ai/artifact/3EuNZUyndLfW73fXgCacua (slug 122338b7-a4b3-4e20-b4ef-009f0bc90e8d). Republish index.html there after every push.
+
+## Spacing
+
+Comfort or Compact, in the same menu as the theme. Compact is the default with a mouse on a wide window; touch screens start on Comfort and phones always use it. Test: `node smoke-density.js`.

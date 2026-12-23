@@ -42,13 +42,13 @@ const spark = (vals, w = 220, h = 44, lab = true) => { const mx = Math.max(...va
 
 /* ---------- shell ---------- */
 const NAV = [['flow', 'Flow'], ['results', 'Results'], ['fleet', 'Fleet']];
-const shell = () => {
+const shell = () => { applyDens();
   const r = route();
   $('#top').innerHTML = `<a class="logo" href="#flow" style="text-decoration:none"><b></b>PitFlow <small class="dsk">${esc(ORG.site)}</small></a>
   <nav class="mainnav" aria-label="Main">${NAV.map(([h, l]) => `<a href="#${h}" class="${r === h ? 'on' : ''}" ${r === h ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav><span class="sp"></span>
   <span class="s muted dsk">Shift <b class="num strong">${TODAY.split('-').reverse().join('.')} · 06:00–18:00</b></span>
   <div class="ddw"><button class="ghost" data-pop="me" aria-haspopup="true" aria-expanded="${pop === 'me'}" aria-label="Settings">⋯</button>${pop === 'me' ? `<div class="pop" role="menu">
-    <div class="over" style="padding:8px 12px">Theme</div>${[['', 'System'], ['dark', 'Dark'], ['light', 'Light']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${S.theme === k}" data-theme="${k}">${l}</button>`).join('')}
+    ${densMenu()}<div class="over" style="padding:8px 12px">Theme</div>${[['', 'System'], ['dark', 'Dark'], ['light', 'Light']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${S.theme === k}" data-theme="${k}">${l}</button>`).join('')}
     <div class="over" style="padding:6px 12px">Demo</div><button role="menuitem" data-act="reset">Reset demo data<small>Undo stays available for 6 seconds</small></button></div>` : ''}</div>`;
 };
 const scenPick = (key, label) => { const sc = SC(S[key]); return `<div class="ddw"><button class="dd scn" data-pop="${key}" aria-haspopup="true" aria-expanded="${pop === key}"><span class="over">${label}</span><b>${esc(sc.n)}</b>${sc.lock ? '<span class="s muted">locked</span>' : ''} ${CHEV}</button>${pop === key ? `<div class="pop" role="menu">${S.scen.map(x => `<button role="menuitemradio" aria-checked="${S[key] === x.id}" data-set="${key}:${x.id}">${esc(x.n)}<small>${esc(x.d || '')}</small></button>`).join('')}${key === 'cur' ? '<button role="menuitem" data-act="dup">+ New scenario from this one</button>' : ''}</div>` : ''}</div>`; };
