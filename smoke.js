@@ -45,10 +45,21 @@ const sc0 = $$('.wires path.w').length; ok(sc0 > 0 || true, 'wires drawn (layout
 await click($('[data-cz="1"]')); ok($('[data-cz="1"]').getAttribute('aria-pressed') === 'true', 'zoom 100%');
 await click($('[data-view="list"]')); ok(!$('.cn'), 'list view');
 // results
-await go('results'); ok($$('.kpi').length === 8 && $('svg.ch2 path.lb') && $('svg.ch2 path.la'), 'results kpis + two lines');
+await go('results'); ok($$('.kpi').length === 8 && $('.rb path.on') && $('.rb path.rf'), 'results kpis + two lines');
 ok($$('.delta').length > 0, 'deltas vs reference');
 ok(!$('circle.donut, .pie'), 'no circular charts');
-await click($('[data-metric="feed"]')); ok(/Crusher feed/.test($('.legend').textContent), 'metric switch');
+await click($('[data-metric="feed"]')); ok(/Crusher feed/.test($('.legend').textContent), 'metric switch'); ok(/tonnes per hour/.test($('.rb-v').textContent), 'unit written out');
+{ const p = $('.rb-p'), key = async k => { p.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); await sleep(); }, num = () => $('.rb-n').lastElementChild.textContent;
+  ok(p.getAttribute('aria-valuenow') === '23' && /17:30–18:00/.test($('.rb-s').textContent), 'ribbon starts at the last half hour');
+  await key('Home'); ok(p.getAttribute('aria-valuenow') === '0' && /06:00–06:30/.test(p.getAttribute('aria-valuetext')) && p.getAttribute('aria-valuetext').includes(num()), 'Home key reads the first half hour');
+  await key('ArrowLeft'); ok(p.getAttribute('aria-valuenow') === '0', 'ribbon stops at the start'); await key('ArrowRight'); await key('ArrowRight');
+  await click($('[data-metric="q"]')); ok($('.rb-p').getAttribute('aria-valuenow') === '2', 'chosen half hour survives a metric change'); await click($('[data-metric="feed"]')); }
+{ const R = w.ribbon, chip = o => { const e = d.createElement('div'); e.innerHTML = R({ id: 'x' + Math.random(), label: 'x', ...o }); return e; }, D = v => v.map((v, i) => ({ l: 'P' + i, v }));
+  ok(chip({ data: D([10, 12]), good: 0 }).querySelector('.rb-c b').className === 'rb-dn' && chip({ data: D([10, 12]), good: 1 }).querySelector('.rb-c b').className === 'rb-up' && chip({ data: D([10, 12]) }).querySelector('.rb-c b').className === '', 'chip colour follows meaning');
+  const neg = chip({ data: D([5, -5, 3]) }); ok(neg.querySelector('.rb-g.z') && neg.querySelector('.rb-y').textContent === '50-5', 'negative values get a zero line ' + neg.querySelector('.rb-y').textContent);
+  ok(/^100/.test(chip({ data: D([96, 98, 97]), min: 95, short: v => v + '|' }).querySelector('.rb-y').textContent) === false && /95\|$/.test(chip({ data: D([96, 98, 97]), min: 95, short: v => v + '|' }).querySelector('.rb-y').textContent), 'scale can start above zero');
+  ok(R({ id: 'e', data: [] }) === '' && !/NaN|undefined/.test(R({ id: 'one', label: 'x', data: D([0]) }) + R({ id: 'z', label: 'x', data: D([0, 0, 0]) })), 'empty, single and all-zero data are safe');
+  ok(!/<img/.test(R({ id: 'h', label: '<img>', unit: '<img>', data: [{ l: '<img>', v: 1 }] })), 'labels are escaped'); }
 await click($('[data-pop="cmp"]')); await click($('[data-set="cmp:wet"]')); ok(/Wet season/.test($('[data-pop="cmp"]').textContent), 'pick reference');
 await click($('tbody [data-unit]')); ok($('#dlg').open, 'machine row opens unit'); shut();
 // fleet

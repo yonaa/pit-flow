@@ -166,16 +166,9 @@ const unitDlg = id => {
 
 /* ---------- page: results ---------- */
 const KPI = [['moved', 'Material moved', 't', 1, 0], ['crushed', 'Ore crushed', 't', 1, 0], ['cu', 'Copper recovered', 't', 1, 1], ['cpt', 'Cost per tonne', 'IDR', 0, 0], ['fpt', 'Diesel per tonne', 'L', 0, 2], ['qpt', 'Truck wait per trip', 'min', 0, 1], ['tu', 'Truck utilisation', '%', 1, 0, 100], ['alerts', 'Vibration alerts', '', 0, 0]];
-const METRIC = { moved: ['Material moved, running total', 't', 'moved'], feed: ['Crusher feed', 't/h', 'feed'], q: ['Truck wait per truck', 'min per half hour', 'q'] };
-const chart = (ra, rb, key) => {
-  const W = 760, H = 240, pl = 52, pb = 26, a = ra.S.map(x => x[key]), b = rb.S.map(x => x[key]), mx = Math.max(...a, ...b, 1) * 1.08, n = a.length;
-  const X = i => pl + (i + .5) / n * (W - pl - 8), Y = v => H - pb - v / mx * (H - pb - 10), line = arr => arr.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
-  const ticks = [0, .25, .5, .75, 1].map(f => mx / 1.08 * f), fmt = v => v >= 1000 ? nf(v / 1000, v >= 10000 ? 0 : 1) + 'k' : nf(v, v < 10 && v > 0 ? 1 : 0);
-  return `<svg class="ch2" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(METRIC[key][0])}, two scenarios over the shift">${ticks.map(v => `<line x1="${pl}" x2="${W - 8}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join('')}
-    ${[0, 4, 8, 12, 16, 20, 23].map(i => `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${hhmm(i * 30 + 15).slice(0, 2)}:${i % 2 ? '30' : '00'}</text>`).join('')}
-    <path d="${line(a)}" class="la"/><path d="${line(b)}" class="lb"/>
-    ${a.map((v, i) => `<g class="hv"><rect x="${X(i) - (W - pl) / n / 2}" y="0" width="${(W - pl) / n}" height="${H - pb}"/><circle cx="${X(i)}" cy="${Y(b[i])}" r="4"/><title>${hhmm(i * 30)}–${hhmm(i * 30 + 30)}: ${fmt(b[i])} vs ${fmt(v)} ${METRIC[key][1]}</title></g>`).join('')}</svg>`;
-};
+const METRIC = { moved: ['Material moved, running total', 'tonnes', 1], feed: ['Crusher feed', 'tonnes per hour', 1], q: ['Truck wait per truck', 'min per half hour', 0] };
+const chart = (A, B, key) => { const [label, unit, good] = METRIC[key], d = key === 'q' ? 1 : 0;
+  return ribbon({ id: 'shift', label, unit, good, height: 230, fmt: v => nf(v, d), data: result(B).S.map((x, i) => ({ l: `${hhmm(i * 30)}–${hhmm(i * 30 + 30)}`, t: hhmm(i * 30), v: x[key] })), ref: A.id === B.id ? null : { n: A.n, v: result(A).S.map(x => x[key]) } }); };
 const results = () => {
   const A = SC(S.cmp), B = cur(), ra = result(A), rb = result(B);
   const tilek = ([k, l, u, good, dp, mul = 1]) => { const a = ra.k[k] * mul, b = rb.k[k] * mul, df = b - a, pc = a ? df / a * 100 : (b ? 100 : 0), same = Math.abs(pc) < .5, ok = good ? df > 0 : df < 0;
@@ -186,8 +179,8 @@ const results = () => {
   ${A.id === B.id ? '<div class="note a"><span>Both sides are the same scenario. Pick another reference to see the difference.</span></div>' : ''}
   <div class="kpis">${KPI.map(tilek).join('')}</div>
   <section class="card"><div class="head wrap"><h2>Over the shift</h2><div class="sg" role="group" aria-label="Metric">${Object.entries(METRIC).map(([k, m]) => `<button aria-pressed="${S.metric === k}" data-metric="${k}">${m[0].split(',')[0]}</button>`).join('')}</div></div>
-    <div class="legend"><span><i class="lsw a"></i>${esc(A.n)}</span><span><i class="lsw b"></i>${esc(B.n)}</span><span class="muted">${esc(METRIC[S.metric][0])}, ${esc(METRIC[S.metric][1])}. Hover or tap a half hour for values.</span></div>
-    <div class="scroll">${chart(ra, rb, S.metric)}</div></section>
+    <div class="legend"><span><i class="lsw a"></i>${esc(A.n)}</span><span><i class="lsw b"></i>${esc(B.n)}</span><span class="muted">${esc(METRIC[S.metric][0])}, ${esc(METRIC[S.metric][1])}. Point at the chart, drag, or use the arrow keys to read each half hour.</span></div>
+    ${chart(A, B, S.metric)}</section>
   <div class="g2"><section class="card"><h2>What held "${esc(B.n)}" back</h2><ul class="find">${rb.F.map(f => `<li>${badge(f.k === 'ok' ? 'OK' : f.k === 'bad' ? 'Problem' : 'Watch', ...KIND[f.k])}<span>${esc(f.t)} ${f.id ? unitLk(f.id) : ''}</span></li>`).join('')}</ul>
       <h3>Shift log</h3><ul class="tl">${rb.L.map(l => `<li><span class="num">${hhmm(l.m)}</span>${badge('', ...KIND[l.kind])}<span>${esc(l.t)} ${l.id ? unitLk(l.id) : ''}</span></li>`).join('') || '<li class="muted">Nothing unusual happened.</li>'}</ul></section>
     <section class="card"><h2>Cost of the shift</h2><div class="legend"><span><i class="lsw a"></i>${esc(A.n)}</span><span><i class="lsw b"></i>${esc(B.n)}</span></div>

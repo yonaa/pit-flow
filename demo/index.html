@@ -100,10 +100,6 @@ p{margin:0}
 .steps .bad .sn{border-color:var(--danger);color:var(--danger)}
 .wzf{display:flex;flex-direction:column;gap:18px}
 .wzb{position:sticky;bottom:0;background:var(--canvas);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.up{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px dashed var(--line2);border-radius:10px}
-.up.has{border-style:solid}
-.up .fn{font-weight:700;color:var(--strong)}
-.up input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .rep{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line2);border-radius:10px}
 
 /* timeline */
@@ -208,9 +204,6 @@ dialog{width:min(560px,calc(100vw - 20px))}
 .kpi .l{font-weight:700;font-size:13px;color:var(--muted)}.kpi .v{font:500 28px/1.1 'Libre Franklin',sans-serif;color:var(--strong)}.kpi .v small{font-size:13px;color:var(--muted)}.kpi .x{font-size:12px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--text);align-items:center}
 .lsw{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.lsw.a{background:var(--muted)}.lsw.b{background:var(--accent)}
-.ch2{width:100%;min-width:560px;height:auto;display:block}.ch2 text{font:11px 'Libre Franklin',sans-serif;fill:var(--muted)}.ch2 .gl{stroke:var(--line2)}
-.ch2 .la{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4}.ch2 .lb{fill:none;stroke:var(--accent);stroke-width:2.5}
-.ch2 .hv rect{fill:transparent}.ch2 .hv circle{fill:var(--accent);opacity:0}.ch2 .hv:hover rect{fill:var(--nsoft)}.ch2 .hv:hover circle{opacity:1}
 .cost{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}.cost li{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;font-size:14px}
 .bars{display:flex;flex-direction:column;gap:3px}.bars i{display:block;height:7px;border-radius:4px}.bars .a{background:var(--muted);opacity:.6}.bars .b{background:var(--accent)}
 @media(max-width:700px){.cost li{grid-template-columns:1fr auto}.cost .bars{grid-column:1/-1;order:3}}
@@ -273,6 +266,32 @@ dialog{width:min(560px,calc(100vw - 20px))}
 }
 .wk{position:relative;display:flex;align-items:center;gap:3px;height:36px;border-radius:10px}.wk i{flex:1;min-width:0;height:10px;border-radius:9px;background:var(--track);pointer-events:none}.wk i.on{background:var(--accent)}.wk i.bs{background:var(--grey)}.wk:has(:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
 .wk>input[type=range]{position:absolute;inset:0;width:100%;height:100%!important;margin:0;opacity:0;cursor:grab;-webkit-appearance:none;appearance:none}.wk>input[type=range]:active{cursor:grabbing}.wk>input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:34px;border:0;transform:none!important}.wk>input[type=range]::-moz-range-thumb{width:1px;height:34px;border:0}
+@media(max-width:600px){.head>.sg{flex-wrap:wrap}.head>.sg button{flex:1 0 auto}}
+/* Ribbon: one metric over time, see ribbon.js */
+.rb{--ink:var(--accent);--bg:var(--surface);container-type:inline-size;display:block;min-width:0;font-variant-numeric:tabular-nums}
+.rb-h{display:flex;align-items:flex-end;justify-content:space-between;gap:6px 15px;flex-wrap:wrap;margin-bottom:22px}
+.rb-v{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rb-n{display:inline-grid;font-size:32px;line-height:40px;font-weight:600;color:var(--strong);white-space:pre}
+.rb-n>*{grid-area:1/1}.rb-n>[data-w]::before{content:attr(data-w);visibility:hidden}
+.rb-n>span:last-child{display:flex;overflow:hidden}.rb-n b{display:inline-block;font-weight:inherit}
+.rb-n .rb-u{animation:rb-in .2s ease-out}.rb-n .rb-d{animation:rb-out .2s ease-out}
+@keyframes rb-in{from{transform:translateY(70%);opacity:0;filter:blur(1px)}}@keyframes rb-out{from{transform:translateY(-70%);opacity:0;filter:blur(1px)}}
+.rb-c{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.rb-c b{padding:3px 8px;border-radius:8px;background:var(--nsoft);color:var(--text);font-weight:700;white-space:nowrap}
+.rb-c .rb-up{background:var(--usoft);color:var(--up)}.rb-c .rb-dn{background:var(--dsoft);color:var(--danger)}
+.rb-b{display:flex;gap:13px;margin-bottom:36px}
+.rb-p{position:relative;flex:1;min-width:0;height:var(--rb-h,200px);touch-action:pan-y;cursor:crosshair;border-radius:4px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.rb-p:focus-visible{outline:2px solid var(--accent);outline-offset:6px}.rb-p:focus:not(:focus-visible),.rb-p[data-pt]{outline:none}
+.rb-g{position:absolute;left:0;right:0;height:1px;background:repeating-linear-gradient(90deg,var(--line2) 0 3px,transparent 3px 7px)}.rb-g.z{background:var(--line2)}
+.rb-p svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.rb-p path{vector-effect:non-scaling-stroke}.rb-p .off{stroke:var(--ink);opacity:.3}.rb-p .on{stroke:var(--ink)}.rb-p .rf{stroke:var(--h-grey);stroke-width:1.5}
+.rb-p svg g{clip-path:inset(-10% calc(100% - var(--x)) -10% -1%)}
+.rb-l{position:absolute;top:-5px;bottom:-6px;left:var(--x);width:1px;background:linear-gradient(transparent,var(--ink) 32%,var(--ink) 68%,transparent);opacity:.65;pointer-events:none}
+.rb-o{position:absolute;left:var(--x);top:var(--y);width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 6px var(--asoft);pointer-events:none}
+.rb-o.r{top:var(--r);width:7px;height:7px;background:var(--h-grey);box-shadow:0 0 0 2px var(--bg)}
+.rb-t,.rb-s{position:absolute;top:calc(100% + 12px);font-size:12px;line-height:16px;white-space:nowrap;pointer-events:none}.rb-t{color:var(--muted);transition:opacity .12s}
+.rb-s{left:0;padding:3px 8px;margin-top:-3px;border-radius:7px;background:var(--strong);color:var(--canvas);font-weight:700}
+.rb-y{display:flex;flex-direction:column;justify-content:space-between;margin:-8px 0;font-size:12px;line-height:16px;color:var(--muted);text-align:right}
+@container (max-width:600px){.rb-t.x{display:none}.rb-p{height:min(var(--rb-h,200px),170px)}}
+@media(prefers-reduced-motion:reduce){.rb-n b{animation:none!important}}
 /* Libre Franklin (SIL OFL 1.1), Latin subset, embedded so exported HTML works offline */
 @font-face {
   font-family: 'Libre Franklin';
@@ -550,6 +569,76 @@ addEventListener('resize', applyDens);
 const densHere = () => true;
 applyDens(); // so sign-in and loading screens match
 
+/* ---------- ribbon: one metric over time, point or drag to read each value. Same file in every Time Blocking app ----------
+   Idea: React Bits ActivityRibbon (reactbits.dev), David Haz, MIT + Commons Clause. Plain JS, needs ribbon.css.
+   ribbon({ id, label, data: [{ l: '06:00–06:30', t: '06:00', v: 12 }], ... }) returns HTML; nothing to start, the chosen point survives a redraw.
+     l full label, t short axis label (optional), v number. Points must be in order and evenly spaced.
+     unit   text after the number
+     ref    { n: 'Baseline', v: [..] } second grey line; the chip then compares with it instead of the previous point
+     good   1 = higher is better, 0 = lower is better, leave out = neutral
+     min    lowest value of the scale (default 0, or below it when there are negative values)
+     fmt    number to text      short  number to axis text      height  px      prev  word for the previous point */
+const RB = new Map();
+const rbEsc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rbNice = v => { if (!(v > 0)) return 1; const o = 10 ** Math.floor(Math.log10(v)); return [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10].find(s => s * o >= v * .9999) * o; };
+/* smooth line that never overshoots its points; at(f) = height of the line at fraction f */
+const rbLine = (vals, lo, hi) => {
+  const y = vals.map(v => 100 - (v - lo) / (hi - lo) * 100), n = y.length - 1, st = 1000 / Math.max(1, n);
+  const g = y.map((v, i) => { const a = v - y[i - 1], b = y[i + 1] - v; return n < 1 ? 0 : i === 0 ? b : i === n ? a : a * b > 0 ? 2 * a * b / (a + b) : 0; });
+  const p = v => +v.toFixed(2);
+  return { d: n < 1 ? `M0 ${p(y[0])}H1000` : y.map((v, i) => i ? `C${p((i - 2 / 3) * st)} ${p(y[i - 1] + g[i - 1] / 3)} ${p((i - 1 / 3) * st)} ${p(v - g[i] / 3)} ${p(i * st)} ${p(v)}` : `M0 ${p(v)}`).join(''),
+    at: f => { if (n < 1) return y[0]; const i = Math.min(Math.floor(f * n), n - 1), u = f * n - i, D = y[i + 1] - y[i]; return y[i] + D * u * u * (3 - 2 * u) + u * (1 - u) * ((1 - u) * g[i] - u * g[i + 1]); } };
+};
+const rbNum = (a, b) => { const same = b && a.length === b.t.length; return [...a].map((c, i) => `<b class="${b && !(same && b.t[i] === c) ? b.up ? 'rb-u' : 'rb-d' : ''}">${rbEsc(c)}</b>`).join(''); };
+const rbChip = (o, i) => {
+  const a = o.data[i].v, b = o.ref ? o.ref.v[i] : o.data[i - 1]?.v; if (b == null) return '';
+  const df = a - b, pc = b ? df / Math.abs(b) * 100 : null, same = pc == null ? !df : Math.abs(pc) < .05, who = o.ref ? `${o.fmt(b)} ${o.ref.n}` : `${o.fmt(b)} ${o.prev || 'before'}`;
+  return `<b class="${same || o.good == null ? '' : (df > 0) === !!o.good ? 'rb-up' : 'rb-dn'}">${same ? '=' : `${df > 0 ? '▲' : '▼'} ${pc == null || Math.abs(pc) >= 1000 ? o.fmt(Math.abs(df)) : Math.abs(pc).toFixed(1) + '%'}`}</b><span>vs ${rbEsc(who)}</span>`;
+};
+const rbSay = (o, i) => `${o.data[i].l}, ${o.fmt(o.data[i].v)} ${o.unit || ''}${o.ref ? `, ${o.ref.n} ${o.fmt(o.ref.v[i])}` : ''}`;
+function ribbon(o) {
+  const n = o.data.length; if (!n) return '';
+  o.fmt ||= v => v.toLocaleString('en', { maximumFractionDigits: 1 });
+  o.short ||= v => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(v);
+  const all = [...o.data.map(p => p.v), ...(o.ref ? o.ref.v : [])], mn = Math.min(...all), mx = Math.max(...all);
+  const lo = o.min != null ? Math.min(o.min, mn) : mn < 0 ? -rbNice(-mn) : 0, hi = mx > lo ? (lo < 0 && o.min == null ? (mx > 0 ? rbNice(mx) : 0) : lo + rbNice(mx - lo)) : lo + 1;
+  const old = RB.get(o.id), i = Math.min(old ? old.i : n - 1, n - 1), f = n > 1 ? i / (n - 1) : .5;
+  const w = { o, i, f, L: rbLine(o.data.map(p => p.v), lo, hi), R: o.ref && rbLine(o.ref.v, lo, hi) }; RB.set(o.id, w);
+  const zero = 100 - (Math.max(lo, Math.min(hi, 0)) - lo) / (hi - lo) * 100, grid = [hi, (hi + lo) / 2, lo], k = Math.min(6, n - 1);
+  const ticks = [...new Set(Array.from({ length: k + 1 }, (_, j) => Math.round(j / (k || 1) * (n - 1))))], mid = ticks[ticks.length >> 1];
+  requestAnimationFrame(() => rbPlace(o.id));
+  return `<div class="rb" data-rb="${rbEsc(o.id)}"${o.height ? ` style="--rb-h:${+o.height}px"` : ''}><div class="rb-h" aria-hidden="true"><div class="rb-v"><span class="rb-n"><span data-w="${rbEsc(o.data.map(p => o.fmt(p.v)).reduce((a, b) => b.length > a.length ? b : a))}"></span><span>${rbNum(o.fmt(o.data[i].v))}</span></span><span class="muted">${rbEsc(o.unit)}</span></div><span class="rb-c">${rbChip(o, i)}</span></div>
+  <div class="rb-b"><div class="rb-p" role="slider" tabindex="0" aria-label="${rbEsc(o.label)}" aria-valuemin="0" aria-valuemax="${n - 1}" aria-valuenow="${i}" aria-valuetext="${rbEsc(rbSay(o, i))}" style="--x:${f * 100}%;--y:${w.L.at(f)}%;--r:${w.R ? w.R.at(f) : 0}%">
+    ${[0, 50, 100].map(t => `<span class="rb-g" style="top:${t}%"></span>`).join('')}${lo < 0 && hi > 0 ? `<span class="rb-g z" style="top:${zero}%"></span>` : ''}
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rbg-${rbEsc(o.id)}" x1="0" x2="0" y1="0" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="var(--ink)" stop-opacity=".35"/><stop offset="1" stop-color="var(--ink)" stop-opacity=".02"/></linearGradient></defs>
+      ${w.R ? `<path class="rf" d="${w.R.d}"/>` : ''}<path class="off" d="${w.L.d}"/><g><path d="${w.L.d}V${zero}H0Z" fill="url(#rbg-${rbEsc(o.id)})"/><path class="on" d="${w.L.d}"/></g></svg>
+    <span class="rb-l"></span>${w.R ? '<span class="rb-o r"></span>' : ''}<span class="rb-o"></span>
+    ${ticks.map(j => `<span class="rb-t ${[0, mid, n - 1].includes(j) ? '' : 'x'}" data-f="${n > 1 ? j / (n - 1) : .5}" style="left:${n > 1 ? j / (n - 1) * 100 : 50}%;transform:translateX(-${n > 1 ? j / (n - 1) * 100 : 50}%)" aria-hidden="true">${rbEsc(o.data[j].t || o.data[j].l)}</span>`).join('')}<span class="rb-s" aria-hidden="true">${rbEsc(o.data[i].l)}</span>
+  </div><div class="rb-y" aria-hidden="true">${grid.map(v => `<span>${rbEsc(o.short(v))}</span>`).join('')}</div></div></div>`;
+}
+const rbEl = id => [...document.querySelectorAll('.rb')].find(e => e.dataset.rb === id)?.querySelector('.rb-p');
+/* line, dot and time label at fraction w.f; axis labels step aside for the time label */
+function rbPlace(id) {
+  const w = RB.get(id), p = rbEl(id); if (!w || !p) return;
+  p.style.setProperty('--x', w.f * 100 + '%'); p.style.setProperty('--y', w.L.at(w.f) + '%'); if (w.R) p.style.setProperty('--r', w.R.at(w.f) + '%');
+  const W = p.clientWidth, s = p.querySelector('.rb-s'), sw = s.offsetWidth, x = Math.max(0, Math.min(W - sw, W * w.f - sw / 2)); s.style.transform = `translateX(${x}px)`;
+  p.querySelectorAll('.rb-t').forEach(t => { const a = t.dataset.f * (W - t.offsetWidth); t.style.opacity = a < x + sw + 6 && a + t.offsetWidth > x - 6 ? 0 : 1; });
+}
+function rbPick(id, i) {
+  const w = RB.get(id), p = rbEl(id); if (!w || !p) return; const o = w.o, n = o.data.length; i = Math.max(0, Math.min(n - 1, Math.round(i))); if (i === w.i) return;
+  const root = p.closest('.rb'), was = o.fmt(o.data[w.i].v), up = i > w.i; w.i = i;
+  root.querySelector('.rb-n').lastElementChild.innerHTML = rbNum(o.fmt(o.data[i].v), { t: was, up }); root.querySelector('.rb-c').innerHTML = rbChip(o, i); p.querySelector('.rb-s').textContent = o.data[i].l;
+  p.setAttribute('aria-valuenow', i); p.setAttribute('aria-valuetext', rbSay(o, i));
+  const from = w.f, to = i / (n - 1), t0 = performance.now(), run = w.run = (w.run || 0) + 1, ms = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : Math.min(260, 80 + Math.abs(to - from) * 350);
+  const step = now => { if (w.run !== run) return; const t = ms ? Math.max(0, Math.min(1, (now - t0) / ms)) : 1; w.f = to + (from - to) * (1 - t) ** 3; rbPlace(id); if (t < 1) requestAnimationFrame(step); };
+  step(t0);
+}
+const rbAt = (p, e) => { const b = p.getBoundingClientRect(), id = p.closest('.rb').dataset.rb; if (b.width) rbPick(id, (e.clientX - b.left) / b.width * (RB.get(id).o.data.length - 1)); };
+document.addEventListener('pointermove', e => { const p = e.target.closest?.('.rb-p'); if (p && (e.pointerType === 'mouse' || p.hasPointerCapture?.(e.pointerId))) rbAt(p, e); });
+document.addEventListener('pointerdown', e => { const p = e.target.closest?.('.rb-p'); if (!p || !e.isPrimary || e.button) return; p.setPointerCapture?.(e.pointerId); p.dataset.pt = ''; p.focus({ preventScroll: true }); rbAt(p, e); });
+document.addEventListener('keydown', e => { const p = e.target.closest?.('.rb-p'); if (!p || e.altKey || e.ctrlKey || e.metaKey) return; const id = p.closest('.rb').dataset.rb, w = RB.get(id), n = w.o.data.length, pg = Math.max(1, Math.floor(n / 10));
+  const to = { ArrowLeft: w.i - 1, ArrowDown: w.i - 1, ArrowRight: w.i + 1, ArrowUp: w.i + 1, Home: 0, End: n - 1, PageUp: w.i + pg, PageDown: w.i - pg }[e.key]; if (to == null) return; e.preventDefault(); delete p.dataset.pt; rbPick(id, to); });
+addEventListener('resize', () => document.querySelectorAll('.rb').forEach(e => rbPlace(e.dataset.rb)));
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -718,16 +807,9 @@ const unitDlg = id => {
 
 /* ---------- page: results ---------- */
 const KPI = [['moved', 'Material moved', 't', 1, 0], ['crushed', 'Ore crushed', 't', 1, 0], ['cu', 'Copper recovered', 't', 1, 1], ['cpt', 'Cost per tonne', 'IDR', 0, 0], ['fpt', 'Diesel per tonne', 'L', 0, 2], ['qpt', 'Truck wait per trip', 'min', 0, 1], ['tu', 'Truck utilisation', '%', 1, 0, 100], ['alerts', 'Vibration alerts', '', 0, 0]];
-const METRIC = { moved: ['Material moved, running total', 't', 'moved'], feed: ['Crusher feed', 't/h', 'feed'], q: ['Truck wait per truck', 'min per half hour', 'q'] };
-const chart = (ra, rb, key) => {
-  const W = 760, H = 240, pl = 52, pb = 26, a = ra.S.map(x => x[key]), b = rb.S.map(x => x[key]), mx = Math.max(...a, ...b, 1) * 1.08, n = a.length;
-  const X = i => pl + (i + .5) / n * (W - pl - 8), Y = v => H - pb - v / mx * (H - pb - 10), line = arr => arr.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
-  const ticks = [0, .25, .5, .75, 1].map(f => mx / 1.08 * f), fmt = v => v >= 1000 ? nf(v / 1000, v >= 10000 ? 0 : 1) + 'k' : nf(v, v < 10 && v > 0 ? 1 : 0);
-  return `<svg class="ch2" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(METRIC[key][0])}, two scenarios over the shift">${ticks.map(v => `<line x1="${pl}" x2="${W - 8}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join('')}
-    ${[0, 4, 8, 12, 16, 20, 23].map(i => `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${hhmm(i * 30 + 15).slice(0, 2)}:${i % 2 ? '30' : '00'}</text>`).join('')}
-    <path d="${line(a)}" class="la"/><path d="${line(b)}" class="lb"/>
-    ${a.map((v, i) => `<g class="hv"><rect x="${X(i) - (W - pl) / n / 2}" y="0" width="${(W - pl) / n}" height="${H - pb}"/><circle cx="${X(i)}" cy="${Y(b[i])}" r="4"/><title>${hhmm(i * 30)}–${hhmm(i * 30 + 30)}: ${fmt(b[i])} vs ${fmt(v)} ${METRIC[key][1]}</title></g>`).join('')}</svg>`;
-};
+const METRIC = { moved: ['Material moved, running total', 'tonnes', 1], feed: ['Crusher feed', 'tonnes per hour', 1], q: ['Truck wait per truck', 'min per half hour', 0] };
+const chart = (A, B, key) => { const [label, unit, good] = METRIC[key], d = key === 'q' ? 1 : 0;
+  return ribbon({ id: 'shift', label, unit, good, height: 230, fmt: v => nf(v, d), data: result(B).S.map((x, i) => ({ l: `${hhmm(i * 30)}–${hhmm(i * 30 + 30)}`, t: hhmm(i * 30), v: x[key] })), ref: A.id === B.id ? null : { n: A.n, v: result(A).S.map(x => x[key]) } }); };
 const results = () => {
   const A = SC(S.cmp), B = cur(), ra = result(A), rb = result(B);
   const tilek = ([k, l, u, good, dp, mul = 1]) => { const a = ra.k[k] * mul, b = rb.k[k] * mul, df = b - a, pc = a ? df / a * 100 : (b ? 100 : 0), same = Math.abs(pc) < .5, ok = good ? df > 0 : df < 0;
@@ -738,8 +820,8 @@ const results = () => {
   ${A.id === B.id ? '<div class="note a"><span>Both sides are the same scenario. Pick another reference to see the difference.</span></div>' : ''}
   <div class="kpis">${KPI.map(tilek).join('')}</div>
   <section class="card"><div class="head wrap"><h2>Over the shift</h2><div class="sg" role="group" aria-label="Metric">${Object.entries(METRIC).map(([k, m]) => `<button aria-pressed="${S.metric === k}" data-metric="${k}">${m[0].split(',')[0]}</button>`).join('')}</div></div>
-    <div class="legend"><span><i class="lsw a"></i>${esc(A.n)}</span><span><i class="lsw b"></i>${esc(B.n)}</span><span class="muted">${esc(METRIC[S.metric][0])}, ${esc(METRIC[S.metric][1])}. Hover or tap a half hour for values.</span></div>
-    <div class="scroll">${chart(ra, rb, S.metric)}</div></section>
+    <div class="legend"><span><i class="lsw a"></i>${esc(A.n)}</span><span><i class="lsw b"></i>${esc(B.n)}</span><span class="muted">${esc(METRIC[S.metric][0])}, ${esc(METRIC[S.metric][1])}. Point at the chart, drag, or use the arrow keys to read each half hour.</span></div>
+    ${chart(A, B, S.metric)}</section>
   <div class="g2"><section class="card"><h2>What held "${esc(B.n)}" back</h2><ul class="find">${rb.F.map(f => `<li>${badge(f.k === 'ok' ? 'OK' : f.k === 'bad' ? 'Problem' : 'Watch', ...KIND[f.k])}<span>${esc(f.t)} ${f.id ? unitLk(f.id) : ''}</span></li>`).join('')}</ul>
       <h3>Shift log</h3><ul class="tl">${rb.L.map(l => `<li><span class="num">${hhmm(l.m)}</span>${badge('', ...KIND[l.kind])}<span>${esc(l.t)} ${l.id ? unitLk(l.id) : ''}</span></li>`).join('') || '<li class="muted">Nothing unusual happened.</li>'}</ul></section>
     <section class="card"><h2>Cost of the shift</h2><div class="legend"><span><i class="lsw a"></i>${esc(A.n)}</span><span><i class="lsw b"></i>${esc(B.n)}</span></div>
