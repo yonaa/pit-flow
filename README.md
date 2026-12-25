@@ -32,3 +32,7 @@ claude.ai artifact: https://claude.ai/artifact/3EuNZUyndLfW73fXgCacua (slug 1223
 ## Spacing
 
 Comfort or Compact, in the same menu as the theme. Compact is the default with a mouse on a wide window; touch screens start on Comfort and phones always use it. Test: `node smoke-density.js`.
+
+## Credit
+
+Setting sliders: idea from React Bits (https://reactbits.dev), WakeSlider by David Haz, MIT + Commons Clause, rewritten in plain JavaScript.

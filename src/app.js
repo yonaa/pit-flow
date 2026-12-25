@@ -125,13 +125,26 @@ const drawWires = () => {
 const fitCanvas = () => { const c = $('#cvs'); if (!c) return; document.documentElement.style.setProperty('--top', $('#top').offsetHeight + 'px'); const z = (S.cz || '.75') !== 'fit' ? +(S.cz || .75) : Math.max(.35, Math.min(1, (c.clientWidth - 4 - (parseFloat(getComputedStyle(c).paddingLeft) || 0) - (parseFloat(getComputedStyle(c).paddingRight) || 0)) / PW)); const pl = c.querySelector('.plane'), sz = c.querySelector('.sizer'); pl.style.transform = `scale(${z})`; sz.style.width = PW * z + 'px'; sz.style.height = PH * z + 'px'; c.dataset.z = z; };
 
 /* ---------- type dialog ---------- */
+/* slider: bars rise in a wave behind the moving point, the faster the higher. Idea: React Bits WakeSlider (reactbits.dev), David Haz, MIT + Commons Clause.
+   The real range input lies on top, so keyboard and screen readers work as before. */
+const WVS = new WeakMap();
+function wave(r) {
+  const B = r.parentNode.querySelectorAll('i'), n = B.length; let w = WVS.get(r); if (!w) WVS.set(r, w = { h: r.dataset.w ? B[0].parentNode.querySelectorAll('i.on').length : null, v: 0, s: 0, t: 0, on: 0 });
+  const step = now => { const to = (r.value - r.min) / (r.max - r.min) * n, dt = w.t && now ? Math.min(.04, (now - w.t) / 1000) / 8 : 0; w.t = now;
+    if (w.h == null || !r.isConnected || matchMedia('(prefers-reduced-motion:reduce)').matches) { w.h = to; w.v = w.s = 0; }
+    for (let k = 0; k < 8; k++) { w.v += (947 * (to - w.h) - 61.5 * w.v) * dt; w.h += w.v * dt; w.s += (w.v / n * 100 - w.s) * Math.min(1, 20 * dt); }
+    const q = Math.min(1, Math.abs(w.s) / 170), amp = q * q * (3 - 2 * q), dir = Math.sign(w.s) || 1, R = 1.5 + 4.5 * amp, H = r.parentNode.clientHeight || 36, b = +r.style.getPropertyValue('--b') / 100 * n || 0;
+    B.forEach((e, i) => { const d = i + .5 - w.h, x = d * dir < 0 ? R * 1.6 : R * .7, up = Math.abs(d) < x ? amp * Math.cos(Math.PI * d / 2 / x) ** 2 : 0; e.className = i < Math.round(b) ? 'bs' : i < Math.round(w.h) ? 'on' : ''; e.style.height = 10 + up * (H - 12) + 'px'; });
+    if (Math.abs(to - w.h) > .01 || Math.abs(w.s) > 1) { w.on = 1; requestAnimationFrame(step); } else { w.on = 0; w.t = 0; w.h = to; w.v = w.s = 0; } };
+  if (!w.on) step(0);
+}
 const typeDlg = t => {
   const sc = cur(), T = TYPES[t], p = sc.p[t], r = result(sc), us = UNITS.filter(u => u.t === t);
   const field = x => {
     if (Array.isArray(x[2])) return `<label class="field"><span>${esc(x[1])}</span><select data-param="${t}.${x[0]}">${x[2].map(o => `<option ${p[x[0]] === o ? 'selected' : ''}>${o}</option>`).join('')}</select><small class="muted">${esc(x[4])}</small></label>`;
     if (x[2] === 'toggle') return `<div class="field"><div class="row" style="justify-content:space-between"><span>${esc(x[1])}</span><button class="sw" role="switch" aria-checked="${!!p[x[0]]}" aria-label="${esc(x[1])}" data-tog="${t}.${x[0]}"><i></i></button></div><small class="muted">${esc(x[7])}</small></div>`;
     const bv = base().p[t][x[0]];
-    return `<label class="field"><span class="row" style="justify-content:space-between"><span>${esc(x[1])}</span><b class="num strong">${p[x[0]]} ${esc(x[2] === '1–10' ? 'of 10' : x[2])}</b></span><input type="range" min="${x[3]}" max="${x[4]}" step="${x[5]}" value="${p[x[0]]}" data-param="${t}.${x[0]}" aria-label="${esc(x[1])} in ${esc(x[2])}"><span class="row s muted" style="justify-content:space-between"><span>${x[3]}</span>${bv !== p[x[0]] ? `<span>baseline ${bv}</span>` : ''}<span>${x[4]}</span></span><small class="muted">${esc(x[7])}</small></label>`;
+    return `<label class="field"><span class="row" style="justify-content:space-between"><span>${esc(x[1])}</span><b class="num strong">${p[x[0]]} ${esc(x[2] === '1–10' ? 'of 10' : x[2])}</b></span><span class="wk">${Array.from({ length: 36 }, (_, i) => `<i class="${i < Math.round((p[x[0]] - x[3]) / (x[4] - x[3]) * 36) ? 'on' : ''}"></i>`).join('')}<input type="range" data-w="1" min="${x[3]}" max="${x[4]}" step="${x[5]}" value="${p[x[0]]}" data-param="${t}.${x[0]}" aria-label="${esc(x[1])} in ${esc(x[2])}"></span><span class="row s muted" style="justify-content:space-between"><span>${x[3]}</span>${bv !== p[x[0]] ? `<span>baseline ${bv}</span>` : ''}<span>${x[4]}</span></span><small class="muted">${esc(x[7])}</small></label>`;
   };
   dlg(`<div class="head"><div class="row" style="gap:10px">${tile(t, 40)}<div><span class="over">${sc.lock ? 'Baseline, locked' : esc(sc.n)}</span><h2>${esc(T.n)}</h2></div></div>${closeX}</div>
   <p class="muted">${esc(T.d)}</p><div class="col">${T.p.map(field).join('')}</div>
@@ -241,7 +254,7 @@ document.addEventListener('pointerup', () => { if (!drag) return; if (drag.moved
 addEventListener('resize', () => { fitCanvas(); });
 document.addEventListener('input', e => { const el = e.target;
   if (el.dataset.in === 'fq') { clearTimeout(qT); qT = setTimeout(() => { S.fq = el.value; safe(); const f = $('[data-in="fq"]'); f.focus(); f.setSelectionRange(f.value.length, f.value.length); }, 200); }
-  if (el.dataset.param && el.type === 'range') { const [ty, k] = el.dataset.param.split('.'); const lab = el.closest('.field')?.querySelector('b'); const x = TYPES[ty].p.find(p => p[0] === k); if (lab) lab.textContent = el.value + ' ' + (x[2] === '1–10' ? 'of 10' : x[2]); } });
+  if (el.dataset.param && el.type === 'range') { wave(el); const [ty, k] = el.dataset.param.split('.'); const lab = el.closest('.field')?.querySelector('b'); const x = TYPES[ty].p.find(p => p[0] === k); if (lab) lab.textContent = el.value + ' ' + (x[2] === '1–10' ? 'of 10' : x[2]); } });
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset.param) return; const [ty, k] = el.dataset.param.split('.'); snap(); const sc = editable(); sc.p[ty][k] = el.type === 'range' ? +el.value : el.value; save(); safe(); reopen(); const f = $(`[data-param="${ty}.${k}"]`); f?.focus(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { pop = null; safe(); } });
 addEventListener('hashchange', () => { pop = null; if ($('#dlg').open) $('#dlg').close(); safe(); scrollTo?.(0, 0); });
