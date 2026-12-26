@@ -16,6 +16,10 @@ Demo: https://yonaa.github.io/pit-flow/demo/
 | Results | Two scenarios side by side: KPIs with deltas, a half-hourly chart, findings, the shift log, cost breakdown and every machine's utilisation. |
 | Fleet | All 32 units with status, operator, engine hours and next service; each opens a detail with its status log and simulated results. |
 
+## Challenge mode (optional)
+
+Off by default. Switch it on or off in the "..." menu, and leave from the panel at any time. Five missions, from very easy (one switch) to hard, each with a goal, a limit on changes and two hints. Only your own tries are shown: no points, no ranking, no timer. A mission works on its own two scenarios; leaving removes them and restores what was open before. Missions live in `src/challenge.js`, and `smoke.js` checks that each one can be won and is not won at the start.
+
 ## Data library and model (`src/data.js`)
 
 Seeded and deterministic. Four faces with ore share, blasted inventory, ramp distance and grade. Minute-by-minute model: drill penetration from RPM, feed, rock hardness and bit; bit wear and changes; a 12:00 blast with vibration from the scaled-distance formula; excavator passes per truck; truck speed on ramps from engine power, payload, grade and rolling resistance; queues at excavators and the crusher bin; crusher, conveyor and plant capacity; sump inflow from rain against pump flow; operator staffing; random breakdowns; diesel, power, labour, explosive and bit cost. Locked baseline plus three seeded scenarios.

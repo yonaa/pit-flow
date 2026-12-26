@@ -71,6 +71,23 @@ await click($('[data-unit="HT-16"]')); await click($('#dlg [data-on="HT-16"]'));
 await click($('[data-pop="cur"]')); await click($('[data-act="dup"]')); ok(/Copy of/.test($('[data-pop="cur"]').textContent), 'duplicate scenario');
 await click($('[data-pop="me"]')); await click($('[data-theme="light"]')); ok(d.body.classList.contains('light'), 'light theme');
 await click($('[data-pop="me"]')); await click($('[data-act="reset"]')); ok(/reset/.test($('#toast').textContent), 'reset');
+// challenge mode: off by default, winnable, leaves nothing behind
+{ const st = () => JSON.parse(w.localStorage.getItem('sela-pitflow-v1')), sw = async () => { await click($('[data-pop="me"]')); await click($('.pop [data-act="chal"]')); };
+  await go('flow'); await click($('[data-view="list"]')); const strip = h => h.replace(/<header[^]*?<\/header>/, ''), offHtml = $('#view').innerHTML, before = JSON.stringify([st().scen, st().cur, st().cmp]);
+  ok(!$('.chal') && !st().ch, 'challenge mode is off by default');
+  await sw(); ok($('.chal') && /Very easy/.test($('.chal').textContent) && !$('[data-pop="cur"]'), 'starts with the very easy mission');
+  await click($('[data-act="hint"]')); await click($('[data-act="hint"]')); ok(/put EX-04 in service/.test($('.chal').textContent) && !$('[data-act="hint"]'), 'two hints, the second names the switch');
+  await click($('[data-type="ex"]')); await click($('#dlg [data-on="EX-04"]')); ok(/Goal reached/.test($('#dlg').textContent) && $('#dlg [data-param="ex.skill"]').disabled, 'one switch wins it, given values are fixed'); shut();
+  ok(/Goal reached with 1 change/.test($('.chal').textContent) && st().chDone.loader === 1 && st().ch.tries.length === 1, 'win and try are noted');
+  await click($('.chal .btn[data-mission="rain"]')); ok(/Easy/.test($('.chal').textContent) && !st().ch.tries.length, 'next mission'); await click($('[data-type="ex"]')); ok($('#dlg [data-on="EX-04"]').disabled, 'EX-04 is not available on the rain day'); shut();
+  await click($('[data-model="maint"]')); await click($('[data-model="energy"]')); await click($('[data-model="route"]')); ok(/Too many/.test($('.chal').textContent) && !/Goal reached/.test($('.chal').textContent), 'too many changes does not win');
+  await go('results'); ok($('.chal') && /Mission start/.test($('.title').textContent), 'panel on results'); await go('fleet'); ok($('.chal'), 'panel on fleet'); await go('flow');
+  await click($('.chal [data-act="chal"]')); ok(!$('.chal') && JSON.stringify([st().scen, st().cur, st().cmp]) === before && $('#view').innerHTML === offHtml, 'leaving puts everything back exactly');
+  // every mission can be won within its limit, and none is won at the start
+  const { MISSIONS: M, simulate: sim, chStart: go1, chState: cs } = w.eval('({MISSIONS,simulate,chStart,chState})');
+  const plan = { loader: s => { s.on['EX-04'] = true; }, rain: s => { s.p.pump.flow = 600; }, copper: s => { s.p.crusher.cap = 3300; s.m.shift = true; }, cost: s => { s.p.blast.pf = .2; s.m.shift = true; }, storm: s => { s.p.pump.flow = 600; s.p.blast.pf = .2; s.m.shift = true; } };
+  for (const m of M) { const s = { scen: st().scen, cur: 'base', cmp: 'base' }; go1(s, m.id); const p = s.scen.find(x => x.id === 'ch'); ok(!cs(s, sim(p).k).won, m.id + ' is not won at the start'); plan[m.id](p); ok(cs(s, sim(p).k).won, m.id + ' can be won'); }
+  const x = boot(JSON.stringify({ ...st(), ch: { id: 'gone' } })); await sleep(); ok(!x.window.document.querySelector('.chal') && x.window.document.querySelector('h1'), 'broken challenge state is dropped'); }
 ok(!errs.length, 'no runtime errors ' + errs.join('|'));
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('CRASH', e.message); process.exit(1); });

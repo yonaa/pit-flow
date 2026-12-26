@@ -117,3 +117,11 @@ dialog{width:min(560px,calc(100vw - 20px))}
 /* larger click and touch area, same look */
 .lk,.link,.ln{position:relative}.lk::after,.link::after,.ln::after{content:"";position:absolute;inset:-4px}@media(pointer:coarse){.lk::after,.link::after,.ln::after{inset:-10px -4px}}
 .sw::after{content:"";position:absolute;inset:-9px -4px}
+
+/* challenge mode, only on the page when it is switched on */
+.chal h2{font-size:18px;line-height:1.25;margin:2px 0 4px}.chal .sg{align-self:flex-start;max-width:100%}
+.chb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 24px}
+.goals,.tries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.goals li,.tries li{display:flex;gap:8px;align-items:flex-start}.goals li>b,.tries li>b{flex:none;width:16px;text-align:center;color:var(--muted)}.goals li.ok>b{color:var(--h-green)}.goals li.no>b{color:var(--h-red)}
+.chd .goals{margin-top:8px;flex-direction:row;flex-wrap:wrap;gap:8px 18px}.chs{cursor:default}.sw:disabled,.wk:has(input:disabled){opacity:.45;cursor:not-allowed}.wk>input:disabled{cursor:not-allowed}
+html .agents .chal{padding:0 0 14px;background:none;border-radius:0;border-bottom:1px solid var(--line2);margin-bottom:4px;flex:none}
+.chd{position:sticky;top:0;z-index:2;background:var(--surface)}.chd.ok{background:linear-gradient(var(--usoft),var(--usoft)),var(--surface)}
